@@ -38,7 +38,7 @@ MARK LIV is an independent development line based on the upstream Mark-LVII proj
 - [ ] Standardize product naming, setup instructions, and application metadata.
 - [ ] Verify Python version and dependency installation on Windows.
 - [ ] Add first-run diagnostics for microphone, speaker, API configuration, and permissions.
-- [ ] Add a clear emergency stop and permission dashboard.
+- [ ] Add a clear emergency stop and permission dashboard. (A phone-dashboard control to revoke all paired devices is now available.)
 
 ### 4 — Assistant capabilities
 - [ ] Improve voice interaction and wake-word reliability.
