@@ -802,8 +802,9 @@ It is held in memory only, deliberately: writing it to disk would make a fresh l
 ## ⚡ Quick Start
 
 ```bash
-git clone https://github.com/FatihMakes/Mark-LVII.git
+git clone https://github.com/hishedabdulhadi/Mark-LVII.git
 cd Mark-LVII
+git checkout mark-liv/development
 python setup.py        # installs deps for YOUR OS + the browser automation engine
 python main.py
 ```
