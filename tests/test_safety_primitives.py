@@ -28,7 +28,10 @@ class FilePathSafetyTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as allowed, tempfile.TemporaryDirectory() as other:
             root, outside = Path(allowed), Path(other)
             link = root / "escape"
-            link.symlink_to(outside, target_is_directory=True)
+            try:
+                link.symlink_to(outside, target_is_directory=True)
+            except OSError as exc:
+                self.skipTest(f"symlink creation unavailable: {exc}")
             with patch.object(file_controller, "_SAFE_ROOTS", [root]):
                 self.assertFalse(file_controller._is_safe_path(link / "secret.txt"))
 
