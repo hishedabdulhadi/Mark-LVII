@@ -91,6 +91,8 @@ for the current limitations and planned hardening work.
 
 ## 8. Validation status
 
-The focused regression suite has passed in GitHub Actions on Windows and Ubuntu
-for Python 3.11–3.13. This does not replace testing the actual microphone,
-speakers, Windows permissions, firewall prompts, or a real phone on your network.
+The 18-test baseline regression suite has passed in GitHub Actions on Windows and
+Ubuntu for Python 3.11–3.13. One additional default-identity test was added after
+that run and is awaiting final CI. This does not replace testing the actual
+microphone, speakers, Windows permissions, firewall prompts, or a real phone on
+your network.
