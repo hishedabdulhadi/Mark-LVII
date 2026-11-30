@@ -47,7 +47,7 @@ MARK LIV is an independent development line based on the upstream Mark-LVII proj
 - [ ] Add integrations incrementally with per-plugin permissions.
 
 ### 5 — Release readiness
-- [x] Add dashboard security CI matrix for Python 3.11–3.13; latest run passed all 18 tests on each version.
+- [x] Add dashboard security CI matrix for Python 3.11–3.13; latest run passed all 18 tests on each version and the dashboard JavaScript syntax checks.
 - [ ] Windows end-to-end test checklist.
 - [ ] Security review of all exposed network endpoints.
 - [ ] Document installation, backup, recovery, privacy, and troubleshooting.
