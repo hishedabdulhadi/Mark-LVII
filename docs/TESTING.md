@@ -22,8 +22,8 @@ device revocation, authentication enforcement, duplicate upload names, and
 oversized-upload cleanup. A second suite checks path traversal/symlink boundaries,
 undo-stack behavior, and the human confirmation gate.
 
-**Latest CI result:** GitHub Actions run [#46507802649](https://github.com/hishedabdulhadi/Mark-LVII/actions/runs/46507802649)
-passed all 18 tests on every combination of Python 3.11, 3.12, and 3.13 on both Ubuntu and Windows (108 successful test executions total). The run also passed Node.js syntax checks for both dashboard pages. The default MARK LIV identity test and matching desktop default-name changes were added after that run and await a final CI execution. Physical microphone/speaker and real-phone testing remain outstanding.
+**Latest CI result:** GitHub Actions run [ #46509176723](https://github.com/hishedabdulhadi/Mark-LVII/actions/runs/46509176723)
+passed all 18 tests on every combination of Python 3.11, 3.12, and 3.13 on both Ubuntu and Windows (108 successful test executions total). The run also passed Node.js syntax checks for both dashboard pages. The default MARK LIV identity test and matching desktop default-name changes were added after that run and await a final CI execution. A Python bytecode-compile step has also been added to the workflow and awaits that run. Physical microphone/speaker and real-phone testing remain outstanding.
 
 ## Existing project checks
 
