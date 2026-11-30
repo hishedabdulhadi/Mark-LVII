@@ -32,6 +32,7 @@ MARK LIV is an independent development line based on the upstream Mark-LVII proj
 - [ ] Add adversarial tests for concurrent uploads, oversize uploads, and interrupted transfers.
 - [ ] Add automated path-safety and confirmation/undo regression tests.
 - [ ] Review command execution and privilege boundaries.
+- [ ] Redesign third-party plugin loading: explicit trust approval, metadata-only discovery, and OS-restricted worker isolation.
 
 ### 3 — MARK LIV identity and Windows experience
 - [ ] Standardize product naming, setup instructions, and application metadata.
