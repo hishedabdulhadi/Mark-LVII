@@ -30,7 +30,7 @@ MARK LIV is an independent development line based on the upstream Mark-LVII proj
 - [ ] Make dashboard transport security status explicit and test HTTP/HTTPS modes.
 - [x] Make upload filename allocation collision-safe with exclusive file creation.
 - [ ] Add adversarial tests for concurrent uploads, oversize uploads, and interrupted transfers.
-- [ ] Add automated path-safety and confirmation/undo regression tests.
+- [x] Add automated path-safety and confirmation/undo regression tests (execution pending).
 - [ ] Review command execution and privilege boundaries.
 - [ ] Redesign third-party plugin loading: explicit trust approval, metadata-only discovery, and OS-restricted worker isolation.
 
