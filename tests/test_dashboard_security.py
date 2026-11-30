@@ -8,6 +8,7 @@ need a microphone, or contact an AI provider.
 """
 from __future__ import annotations
 
+import json
 import re
 import tempfile
 import unittest
@@ -71,6 +72,32 @@ class DashboardSecurityTests(unittest.TestCase):
             "/api/device-login", json={"device_token": "not-a-real-token"}
         )
         self.assertEqual(response.status_code, 401)
+
+    def test_expired_bearer_token_is_rejected_and_removed(self):
+        token = "expired-session-token"
+        self.dashboard._tokens[token] = (
+            dashboard_server.time.time() - dashboard_server._TOKEN_TTL_SECONDS - 1
+        )
+        response = self.client.post(
+            "/api/wake", headers={"Authorization": f"Bearer {token}"}
+        )
+        self.assertEqual(response.status_code, 401)
+        self.assertNotIn(token, self.dashboard._tokens)
+
+    def test_https_requires_setting_and_both_certificate_files(self):
+        root = Path(self.temp.name)
+        config_dir = root / "config"
+        cert_dir = config_dir / "certs"
+        cert_dir.mkdir(parents=True)
+        config = config_dir / "api_keys.json"
+        with patch.object(dashboard_server, "BASE_DIR", root):
+            config.write_text(json.dumps({"dashboard_https": True}), encoding="utf-8")
+            self.assertFalse(dashboard_server.DashboardServer._ssl_enabled())
+            (cert_dir / "jarvis.key").write_text("key", encoding="utf-8")
+            (cert_dir / "jarvis.crt").write_text("cert", encoding="utf-8")
+            self.assertTrue(dashboard_server.DashboardServer._ssl_enabled())
+            config.write_text(json.dumps({"dashboard_https": False}), encoding="utf-8")
+            self.assertFalse(dashboard_server.DashboardServer._ssl_enabled())
 
     def test_individual_revoke_ends_that_devices_sessions(self):
         device = self._paired_device()
