@@ -61,7 +61,7 @@ There are also areas that need attention before MARK LIV should be trusted with 
 ## Changes made on the development branch
 
 - Dashboard upload destination creation is now atomic with exclusive file creation, preventing same-name uploads from overwriting one another during a race.
-- Oversize upload cleanup is scoped to the file created by that request.
+- Incomplete and oversized upload cleanup is scoped to the file created by that request, including write failures and task cancellation.
 
 ## Validation status
 
