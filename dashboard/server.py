@@ -1091,6 +1091,7 @@ class DashboardServer:
                 dest = self._uploads_dir / safe
                 counter = 1
                 created = False
+                complete = False
                 too_large = False
                 try:
                     while True:
@@ -1112,12 +1113,14 @@ class DashboardServer:
                                 too_large = True
                                 break
                             fout.write(chunk)
+                    complete = not too_large
                 except Exception as exc:
                     return JSONResponse({"error": str(exc)}, status_code=500)
                 finally:
-                    # Only remove a file this request created. A colliding
-                    # upload's destination must never be unlinked by this one.
-                    if created and too_large:
+                    # Only remove a file this request created. This also
+                    # cleans up on write errors or task cancellation, while a
+                    # colliding upload's destination is never unlinked here.
+                    if created and not complete:
                         try:
                             dest.unlink(missing_ok=True)
                         except Exception:
