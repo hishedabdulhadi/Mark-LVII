@@ -4,6 +4,7 @@
 
 The focused dashboard tests do not launch a network listener, access a microphone,
 or call an AI provider. They exercise FastAPI routes using an in-process client.
+For Windows installation and device setup, see [Windows Setup](WINDOWS_SETUP.md).
 
 Install the small test dependency set:
 
