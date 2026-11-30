@@ -24,7 +24,7 @@ undo-stack behavior, and the human confirmation gate.
 
 **Latest CI result:** GitHub Actions run [#46507802649](https://github.com/hishedabdulhadi/Mark-LVII/actions/runs/46507802649)
 passed all 16 tests on each of Python 3.11, 3.12, and 3.13 (48 successful
-test executions total). This run used Ubuntu; Windows and hardware testing remain outstanding.
+test executions total). This run used Ubuntu; Windows and hardware testing remain outstanding. Two additional cases (bearer-token expiry and HTTPS-mode selection) were added afterwards and are awaiting a fresh CI run.
 
 ## Existing project checks
 
