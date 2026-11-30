@@ -1038,7 +1038,6 @@ class DashboardServer:
             if not dev_tok:
                 return JSONResponse({"error": "device_token is required"}, status_code=400)
             existed = self._device_sessions.pop(dev_tok, None) is not None
-            mine = req.headers.get("authorization", "").removeprefix("Bearer ").strip()
             revoked = 0
             for token, linked_device in list(self._token_devices.items()):
                 if linked_device == dev_tok:
