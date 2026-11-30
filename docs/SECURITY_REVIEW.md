@@ -32,6 +32,18 @@ There are also areas that need attention before MARK LIV should be trusted with 
 
 **Remaining risk:** The device-token registry is process-local, and the dashboard has no device inventory UI yet. A stolen device token remains usable until its 30-day expiry or explicit revocation.
 
+### High priority — third-party plugins execute with full user-level privileges
+
+- `core/plugin_loader.py` imports Python plugin files during discovery; module-level code therefore runs in the assistant process.
+- Plugin enablement is checked for tool declarations and invocation, but it is not checked before import. A plugin marked disabled can still execute import-time code.
+- Plugin handlers run in-process and inherit MARK LIV's filesystem, network, process, and account permissions.
+
+**Risk:** A malicious or compromised community plugin can act as the logged-in user. The UI's disable switch is not a security boundary.
+
+**Mitigation now:** Added a prominent warning to the README and `docs/PLUGIN_SECURITY.md`. Install only reviewed, trusted plugins and run MARK LIV without administrator/root privileges.
+
+**Required architectural fix:** Separate plugin metadata from execution, require explicit trust approval before importing third-party code, and move plugin execution behind OS-restricted process isolation and permissioned IPC. A normal subprocess alone is not a sandbox.
+
 ### Medium priority — API keys are stored as plaintext JSON
 
 - `memory/config_manager.py` stores configuration in `config/api_keys.json`.
@@ -56,6 +68,7 @@ There are also areas that need attention before MARK LIV should be trusted with 
 - `core/undo.py` provides a bounded, lock-protected undo stack.
 - `actions/file_controller.py` resolves paths before checking they are inside the home directory and uses the OS trash rather than permanent deletion.
 - `core/wake_word.py` performs inference in a background thread and describes the wake-word audio path as local after the one-time model download.
+- Third-party plugin execution risks and safe-install guidance are now disclosed in the README and `docs/PLUGIN_SECURITY.md`.
 
 ## Changes made on the development branch
 
