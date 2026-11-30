@@ -28,7 +28,8 @@ MARK LIV is an independent development line based on the upstream Mark-LVII proj
 - [ ] Add dashboard auth/device-token lifecycle tests.
 - [ ] Add expiry and per-device revocation for persistent device tokens.
 - [ ] Make dashboard transport security status explicit and test HTTP/HTTPS modes.
-- [ ] Make uploads collision-safe and remove partial files on failure.
+- [x] Make upload filename allocation collision-safe with exclusive file creation.
+- [ ] Add adversarial tests for concurrent uploads, oversize uploads, and interrupted transfers.
 - [ ] Add automated path-safety and confirmation/undo regression tests.
 - [ ] Review command execution and privilege boundaries.
 
