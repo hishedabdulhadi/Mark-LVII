@@ -809,6 +809,8 @@ python setup.py        # installs deps for YOUR OS + the browser automation engi
 python main.py
 ```
 
+**Windows users:** follow the [MARK LIV Windows setup guide](docs/WINDOWS_SETUP.md) for PowerShell commands, first launch, and phone-dashboard safety.
+
 `setup.py` only ever installs what your operating system needs — the Windows-only libraries are skipped automatically on macOS and Linux, and vice-versa. It also checks your Python version up front, so a wrong interpreter fails with a sentence instead of a wall of pip output. Prefer to do it by hand? `pip install -r requirements.txt` works too.
 
 > ⚠️ **Installation Note:** If you hit a `ModuleNotFoundError` for an OS-specific package, install it with `pip install <module_name>`. The optional **wake word** engine is *not* installed here — grab it in one click from **⚙ → WAKE WORD** inside the app.
