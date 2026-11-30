@@ -1041,7 +1041,7 @@ class DashboardServer:
             mine = req.headers.get("authorization", "").removeprefix("Bearer ").strip()
             revoked = 0
             for token, linked_device in list(self._token_devices.items()):
-                if linked_device == dev_tok and token != mine:
+                if linked_device == dev_tok:
                     self._tokens.pop(token, None)
                     self._token_keys.pop(token, None)
                     self._token_devices.pop(token, None)
