@@ -1,0 +1,75 @@
+# MARK LIV — Initial Security Review
+
+**Review date:** 2026-12-01  
+**Target branch:** `mark-liv/development`  
+**Scope:** Focused source review of configuration storage, file operations, confirmation/undo, wake-word handling, and the remote dashboard. This is an initial review, not a complete security audit or runtime test.
+
+## Executive summary
+
+The inherited project already has several useful safeguards: sensitive runtime files are excluded by `.gitignore`; irreversible actions use a UI-mediated confirmation queue; reversible actions can register undo callbacks; file operations resolve paths and restrict them to the current user's home directory; dashboard login attempts are throttled and access tokens expire.
+
+There are also areas that need attention before MARK LIV should be trusted with broad computer control or exposed beyond a private LAN.
+
+## Findings
+
+### High priority — dashboard transport can fall back to plaintext HTTP
+
+- `dashboard/server.py` defaults HTTPS off unless `dashboard_https` is enabled in `config/api_keys.json`.
+- If certificate generation fails, the code explicitly reports that it will serve plain HTTP.
+- In that mode, the source comments acknowledge that browser Web Crypto is unavailable and commands can travel over the local network in clear text.
+- The top-level module description still describes HTTPS as mandatory, which no longer matches the implementation.
+
+**Risk:** Commands and authentication material may be observable to another device on the same network when the dashboard is used over HTTP.
+
+**Planned action:** Make the transport state unmistakable in the UI and startup logs; evaluate a secure default and a fail-closed option. Do not silently change the existing remote-access behavior until compatibility and pairing flows have tests.
+
+### High priority — persistent paired-device tokens need lifecycle review
+
+- `/api/device-login` accepts a stored device token and issues a fresh 12-hour bearer token.
+- The in-memory device-token record has no visible expiry in the reviewed login handler; it is removed by the revoke-devices endpoint or process restart.
+- The QR auto-login flow stores a device token in browser local storage.
+
+**Risk:** A copied or compromised browser device token may remain reusable until explicitly revoked or the assistant process exits.
+
+**Planned action:** Add explicit device-token expiry, per-device revocation, and tests for expiration and revoke-all behavior.
+
+### Medium priority — API keys are stored as plaintext JSON
+
+- `memory/config_manager.py` stores configuration in `config/api_keys.json`.
+- `.gitignore` excludes this file, which prevents accidental commits in normal Git workflows, but does not encrypt it on disk.
+
+**Risk:** Other processes or users with access to the account's files may read provider credentials.
+
+**Planned action:** Consider Windows Credential Manager / OS keychain integration with a documented fallback. Never migrate or delete existing credentials without a backup and explicit user-visible behavior.
+
+### Medium priority — dashboard upload limits and collision handling need adversarial tests
+
+- The upload route sanitizes the filename and selects a non-existing destination.
+- It streams the upload and checks a configured maximum size while writing.
+
+**Risk:** Concurrent uploads with the same filename may race between the existence check and file creation. Partial files may remain if an upload exceeds the limit or fails.
+
+**Planned action:** Use exclusive file creation, clean up partial files on failure, and test concurrent same-name uploads and oversize uploads.
+
+### Positive controls observed
+
+- `.gitignore` excludes API keys, TLS private keys/certificates, WhatsApp sessions, OAuth tokens/client secrets, environment files, and local memory databases.
+- `core/confirm.py` stores a pending callable inside the process and only runs it after a UI confirmation callback; it times out pending confirmations.
+- `core/undo.py` provides a bounded, lock-protected undo stack.
+- `actions/file_controller.py` resolves paths before checking they are inside the home directory and uses the OS trash rather than permanent deletion.
+- `core/wake_word.py` performs inference in a background thread and describes the wake-word audio path as local after the one-time model download.
+
+## Validation status
+
+- Source inspection: partial, as listed above.
+- Automated tests: not run in this review.
+- Windows runtime, microphone, speaker, firewall, and real dashboard pairing tests: not run.
+- No claim is made that the application is production-secure.
+
+## Immediate next engineering tasks
+
+1. Add automated tests for dashboard pairing, token expiry, revoke-all, and HTTP/HTTPS mode reporting.
+2. Fix the persistent device-token lifecycle and upload race/cleanup behavior.
+3. Add configuration secret-storage abstraction with backward-compatible migration.
+4. Run the existing provider tests and smoke harness in a clean Python 3.11–3.13 environment.
+5. Test Windows installation and device control before enabling broader permissions.
