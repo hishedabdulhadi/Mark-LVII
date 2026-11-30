@@ -1,12 +1,11 @@
 """
-dashboard/server.py — JARVIS Local HTTP Dashboard
+dashboard/server.py — JARVIS Local Network Dashboard
 
-HTTPS on port 8000 with a self-signed certificate generated on first run, plus
-a second layer inside it: commands are encrypted with AES-256-GCM under a key
-derived from the pairing code with PBKDF2. Both layers are required — the
-server refuses to start without TLS rather than quietly serving in clear.
-
-Install deps:  pip install fastapi "uvicorn[standard]" cryptography
+The dashboard can run over HTTPS with a locally generated self-signed
+certificate when dashboard_https is enabled in config/api_keys.json. Otherwise
+it serves plain HTTP on the local network and reports that commands are not
+transport-encrypted. On HTTPS, browser-side commands can additionally use
+AES-256-GCM with a PBKDF2-derived session key.
 """
 
 import asyncio
