@@ -172,7 +172,7 @@
           return;
         }
       } catch (_) {}
-      // Device token expired or was revoked — clear it and show normal form
+      // Device token unavailable (server restarted, expired, or revoked) — clear it and show normal form
       localStorage.removeItem('jarvis_device_token');
       document.getElementById('reconnecting').style.display = 'none';
     })();
