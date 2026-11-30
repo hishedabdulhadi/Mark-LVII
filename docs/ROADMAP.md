@@ -25,8 +25,8 @@ MARK LIV is an independent development line based on the upstream Mark-LVII proj
 - [ ] Run existing tests and establish a clean baseline.
 
 ### 2 — Security and reliability
-- [ ] Add dashboard auth/device-token lifecycle tests.
-- [ ] Add expiry and per-device revocation for persistent device tokens.
+- [x] Add dashboard auth/device-token lifecycle regression tests.
+- [x] Add 30-day device-token expiry, individual revocation, and revoke-all session invalidation.
 - [ ] Make dashboard transport security status explicit and test HTTP/HTTPS modes.
 - [x] Make upload filename allocation collision-safe with exclusive file creation.
 - [ ] Add adversarial tests for concurrent uploads, oversize uploads, and interrupted transfers.
@@ -46,7 +46,7 @@ MARK LIV is an independent development line based on the upstream Mark-LVII proj
 - [ ] Add integrations incrementally with per-plugin permissions.
 
 ### 5 — Release readiness
-- [ ] CI on supported Python versions.
+- [x] Add dashboard security CI matrix for Python 3.11–3.13 (first run still needs confirmation).
 - [ ] Windows end-to-end test checklist.
 - [ ] Security review of all exposed network endpoints.
 - [ ] Document installation, backup, recovery, privacy, and troubleshooting.
@@ -54,4 +54,4 @@ MARK LIV is an independent development line based on the upstream Mark-LVII proj
 
 ## Current status
 
-The fork and development branch exist. The initial source review is recorded in `docs/SECURITY_REVIEW.md`. Runtime validation has not yet been performed, and the current branch is not a release-ready build.
+The fork and development branch exist. Upload collision handling and paired-device lifecycle controls have been improved; focused dashboard tests and a Python 3.11–3.13 CI workflow have been added. The CI result has not yet been confirmed, the broader source audit is incomplete, and the current branch is not a release-ready build.
