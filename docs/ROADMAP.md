@@ -1,0 +1,56 @@
+# MARK LIV — Development Roadmap
+
+MARK LIV is an independent development line based on the upstream Mark-LVII project. Upstream remains untouched; changes belong on `mark-liv/development` until reviewed.
+
+## Principles
+
+- Local-first where practical; disclose every network dependency.
+- Human approval for irreversible or high-impact actions.
+- Undo for reversible actions wherever feasible.
+- Least privilege: do not run elevated unless a specific user-approved feature requires it.
+- No secrets, personal memory, OAuth tokens, or linked-device sessions in Git.
+- Every security-sensitive change gets tests before it is enabled by default.
+
+## Milestones
+
+### 0 — Fork and branch
+- [x] Confirm the personal repository.
+- [x] Create `mark-liv/development`.
+- [x] Preserve the upstream repository.
+
+### 1 — Baseline and security review
+- [x] Inspect the main architecture and key safety modules.
+- [x] Record initial dashboard, credential-storage, and upload findings.
+- [ ] Complete source audit of agent execution, plugins, and all dashboard routes.
+- [ ] Run existing tests and establish a clean baseline.
+
+### 2 — Security and reliability
+- [ ] Add dashboard auth/device-token lifecycle tests.
+- [ ] Add expiry and per-device revocation for persistent device tokens.
+- [ ] Make dashboard transport security status explicit and test HTTP/HTTPS modes.
+- [ ] Make uploads collision-safe and remove partial files on failure.
+- [ ] Add automated path-safety and confirmation/undo regression tests.
+- [ ] Review command execution and privilege boundaries.
+
+### 3 — MARK LIV identity and Windows experience
+- [ ] Standardize product naming, setup instructions, and application metadata.
+- [ ] Verify Python version and dependency installation on Windows.
+- [ ] Add first-run diagnostics for microphone, speaker, API configuration, and permissions.
+- [ ] Add a clear emergency stop and permission dashboard.
+
+### 4 — Assistant capabilities
+- [ ] Improve voice interaction and wake-word reliability.
+- [ ] Add user-approved computer-control workflows.
+- [ ] Improve memory controls and transparent retention.
+- [ ] Add integrations incrementally with per-plugin permissions.
+
+### 5 — Release readiness
+- [ ] CI on supported Python versions.
+- [ ] Windows end-to-end test checklist.
+- [ ] Security review of all exposed network endpoints.
+- [ ] Document installation, backup, recovery, privacy, and troubleshooting.
+- [ ] Tag a version only after the release checklist passes.
+
+## Current status
+
+The fork and development branch exist. The initial source review is recorded in `docs/SECURITY_REVIEW.md`. Runtime validation has not yet been performed, and the current branch is not a release-ready build.
