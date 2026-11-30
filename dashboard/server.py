@@ -1081,36 +1081,53 @@ class DashboardServer:
                     return JSONResponse({"error": "Unauthorized"}, status_code=401)
 
                 safe = _safe_filename(file.filename or "upload")
-                dest = self._uploads_dir / safe
                 stem, suffix = Path(safe).stem, Path(safe).suffix
-                counter = 1
-                while dest.exists():
-                    dest = self._uploads_dir / f"{stem}_{counter}{suffix}"
-                    counter += 1
 
+                # Create the destination atomically. A separate exists() check
+                # followed by open("wb") races when two uploads share a name:
+                # both can select the same path and truncate each other's data.
                 size = 0
                 max_bytes = MAX_UPLOAD_MB * 1024 * 1024
+                dest = self._uploads_dir / safe
+                counter = 1
+                created = False
+                too_large = False
                 try:
-                    with open(dest, "wb") as fout:
+                    while True:
+                        try:
+                            fout = open(dest, "xb")
+                            created = True
+                            break
+                        except FileExistsError:
+                            dest = self._uploads_dir / f"{stem}_{counter}{suffix}"
+                            counter += 1
+
+                    with fout:
                         while True:
                             chunk = await file.read(65536)
                             if not chunk:
                                 break
                             size += len(chunk)
                             if size > max_bytes:
-                                fout.close()
-                                dest.unlink(missing_ok=True)
-                                return JSONResponse(
-                                    {"error": f"File too large (max {MAX_UPLOAD_MB} MB)"},
-                                    status_code=413,
-                                )
+                                too_large = True
+                                break
                             fout.write(chunk)
                 except Exception as exc:
-                    try:
-                        dest.unlink(missing_ok=True)
-                    except Exception:
-                        pass
                     return JSONResponse({"error": str(exc)}, status_code=500)
+                finally:
+                    # Only remove a file this request created. A colliding
+                    # upload's destination must never be unlinked by this one.
+                    if created and too_large:
+                        try:
+                            dest.unlink(missing_ok=True)
+                        except Exception:
+                            pass
+
+                if too_large:
+                    return JSONResponse(
+                        {"error": f"File too large (max {MAX_UPLOAD_MB} MB)"},
+                        status_code=413,
+                    )
 
                 asyncio.create_task(self.broadcast({
                     "type": "file_received",
