@@ -25,13 +25,12 @@ There are also areas that need attention before MARK LIV should be trusted with 
 
 ### High priority — persistent paired-device tokens need lifecycle review
 
-- `/api/device-login` accepts a stored device token and issues a fresh 12-hour bearer token.
-- The in-memory device-token record has no visible expiry in the reviewed login handler; it is removed by the revoke-devices endpoint or process restart.
-- The QR auto-login flow stores a device token in browser local storage.
+- QR pairing stores a random device token in browser local storage. Device tokens now expire after 30 days; each issued bearer token expires after 12 hours.
+- `/api/device-login` rejects and removes expired device tokens.
+- `/api/revoke-device` revokes one paired browser and all live sessions linked to it. `/api/revoke-devices` revokes all paired devices and their sessions while retaining the calling administrator session.
+- Device records remain in memory, so a server restart invalidates remembered pairings and requires a new QR scan.
 
-**Risk:** A copied or compromised browser device token may remain reusable until explicitly revoked or the assistant process exits.
-
-**Planned action:** Add explicit device-token expiry, per-device revocation, and tests for expiration and revoke-all behavior.
+**Remaining risk:** The device-token registry is process-local, and the dashboard has no device inventory UI yet. A stolen device token remains usable until its 30-day expiry or explicit revocation.
 
 ### Medium priority — API keys are stored as plaintext JSON
 
@@ -62,6 +61,9 @@ There are also areas that need attention before MARK LIV should be trusted with 
 
 - Dashboard upload destination creation is now atomic with exclusive file creation, preventing same-name uploads from overwriting one another during a race.
 - Incomplete and oversized upload cleanup is scoped to the file created by that request, including write failures and task cancellation.
+- Persistent paired-device tokens now expire after 30 days; expired tokens are rejected and removed.
+- Added individual device revocation and ensured it ends all live sessions belonging to that device. Revoke-all also clears live paired-device sessions while preserving the administrator session.
+- Added focused in-process dashboard regression tests and a GitHub Actions matrix for Python 3.11–3.13.
 
 ## Validation status
 
@@ -72,8 +74,8 @@ There are also areas that need attention before MARK LIV should be trusted with 
 
 ## Immediate next engineering tasks
 
-1. Add automated tests for dashboard pairing, token expiry, revoke-all, and HTTP/HTTPS mode reporting.
-2. Fix the persistent device-token lifecycle; add upload race, oversize, and interrupted-transfer tests.
+1. Run the new dashboard regression suite in GitHub Actions and address any failures.
+2. Add adversarial concurrent-upload, interrupted-transfer, and HTTP/HTTPS transport-mode tests.
 3. Add configuration secret-storage abstraction with backward-compatible migration.
 4. Run the existing provider tests and smoke harness in a clean Python 3.11–3.13 environment.
-5. Test Windows installation and device control before enabling broader permissions.
+5. Complete the agent/plugin/command-execution audit and test Windows installation and device control.
