@@ -73,7 +73,7 @@ There are also areas that need attention before MARK LIV should be trusted with 
 ## Immediate next engineering tasks
 
 1. Add automated tests for dashboard pairing, token expiry, revoke-all, and HTTP/HTTPS mode reporting.
-2. Fix the persistent device-token lifecycle and upload race/cleanup behavior.
+2. Fix the persistent device-token lifecycle; add upload race, oversize, and interrupted-transfer tests.
 3. Add configuration secret-storage abstraction with backward-compatible migration.
 4. Run the existing provider tests and smoke harness in a clean Python 3.11–3.13 environment.
 5. Test Windows installation and device control before enabling broader permissions.
