@@ -93,6 +93,10 @@
     .btn:active { transform: scale(0.96); }
     .btn:hover  { opacity: 0.82; }
     .btn-send { background: var(--accent); color: #fff; }
+    .btn-revoke {
+      background: rgba(248,113,113,0.08); border: 1px solid rgba(248,113,113,0.25);
+      color: #f87171; padding: 7px 9px; font-size: 9px; letter-spacing: 1px;
+    }
     .btn-wake { background:var(--surface); border:1px solid var(--border); color:var(--muted); display:none; }
     .btn-wake.show { display:block; color:var(--green); border-color:rgba(34,197,94,0.35); }
     .btn-attach {
@@ -139,6 +143,7 @@
     <div class="pill" id="pill"><span class="dot"></span><span id="st">Connecting</span></div>
     <div class="enc-badge" id="enc">AES-GCM</div>
     <div class="spacer"></div>
+    <button class="btn btn-revoke" onclick="revokeDevices()" title="Revoke all remembered phone pairings">REVOKE DEVICES</button>
     <div class="url">__IP__:__PORT__</div>
   </header>
   <main id="feed"></main>
@@ -427,6 +432,29 @@
     function doWake() {
       sys('Sending wake signal…');
       _authFetch('/api/wake', { method: 'POST' });
+    }
+
+    async function revokeDevices() {
+      const accepted = window.confirm(
+        'Revoke all remembered phone pairings and end their active sessions? ' +
+        'This dashboard session will remain open.'
+      );
+      if (!accepted) return;
+      try {
+        const response = await _authFetch('/api/revoke-devices', { method: 'POST' });
+        const data = await response.json();
+        if (!response.ok || !data.ok) {
+          toast(data.error || 'Could not revoke paired devices.');
+          return;
+        }
+        // Keep this live session, but remove its persistent browser pairing.
+        // A later refresh must use a fresh QR code or pairing key.
+        localStorage.removeItem('jarvis_device_token');
+        sys(`Revoked ${data.revoked} paired device(s); ended ${data.sessions_ended} other session(s).`);
+        toast('All remembered phone pairings revoked');
+      } catch (_) {
+        toast('Could not reach the dashboard to revoke devices.');
+      }
     }
 
     document.getElementById('inp').addEventListener('keydown', e => {
