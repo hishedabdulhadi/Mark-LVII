@@ -1023,3 +1023,8 @@ Engineered by a developer building a real-world JARVIS-style assistant.
 | --- | --- |
 | YouTube | [@FatihMakes](https://www.youtube.com/@FatihMakes) |
 | Instagram | [@fatihmakes](https://www.instagram.com/fatihmakes) |
+
+
+## 🔐 Security note — third-party plugins
+
+Plugins in `plugins/` are Python programs, not sandboxed extensions. The current loader imports plugin files into the assistant process during startup, so module-level code can execute even when a plugin is disabled in the UI. Only install plugins whose complete source you trust, review updates before installing them, and do not run the assistant with administrator/root privileges for ordinary use. See [Plugin Security](docs/PLUGIN_SECURITY.md) for the execution model and safe-use guidance.
