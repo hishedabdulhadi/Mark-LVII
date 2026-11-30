@@ -77,6 +77,7 @@ There are also areas that need attention before MARK LIV should be trusted with 
 - Persistent paired-device tokens now expire after 30 days; expired tokens are rejected and removed.
 - Added individual device revocation and ensured it ends all live sessions belonging to that device. Revoke-all also clears live paired-device sessions while preserving the administrator session.
 - Added focused in-process dashboard regression tests and a GitHub Actions matrix for Python 3.11–3.13.
+- Added regression tests for file path containment (including symlink escape), undo-stack behavior, and confirmation-gate accept/cancel/expiry.
 
 ## Validation status
 
