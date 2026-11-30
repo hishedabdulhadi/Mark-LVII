@@ -23,8 +23,7 @@ oversized-upload cleanup. A second suite checks path traversal/symlink boundarie
 undo-stack behavior, and the human confirmation gate.
 
 **Latest CI result:** GitHub Actions run [#46507802649](https://github.com/hishedabdulhadi/Mark-LVII/actions/runs/46507802649)
-passed all 18 tests on each of Python 3.11, 3.12, and 3.13 (54 successful
-test executions total). The same run also passed Node.js syntax checks for both dashboard pages. This run used Ubuntu. The workflow has since been expanded to Windows runners as well; its first Windows matrix run is pending. Physical microphone/speaker and real-phone testing remain outstanding.
+passed all 18 tests on every combination of Python 3.11, 3.12, and 3.13 on both Ubuntu and Windows (108 successful test executions total). The run also passed Node.js syntax checks for both dashboard pages. The default MARK LIV identity test and matching desktop default-name changes were added after that run and await a final CI execution. Physical microphone/speaker and real-phone testing remain outstanding.
 
 ## Existing project checks
 
