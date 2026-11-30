@@ -10,6 +10,7 @@ from unittest.mock import patch
 
 from actions import file_controller
 from core import confirm, undo
+from memory import config_manager
 
 
 class FilePathSafetyTests(unittest.TestCase):
@@ -34,6 +35,12 @@ class FilePathSafetyTests(unittest.TestCase):
                 self.skipTest(f"symlink creation unavailable: {exc}")
             with patch.object(file_controller, "_SAFE_ROOTS", [root]):
                 self.assertFalse(file_controller._is_safe_path(link / "secret.txt"))
+
+
+class IdentityDefaultsTests(unittest.TestCase):
+    def test_default_assistant_name_is_mark_liv(self):
+        with patch.object(config_manager, "load_api_keys", return_value={}):
+            self.assertEqual(config_manager.get_assistant_name(), "MARK LIV")
 
 
 class UndoTests(unittest.TestCase):
