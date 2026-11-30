@@ -22,7 +22,7 @@ MARK LIV is an independent development line based on the upstream Mark-LVII proj
 - [x] Inspect the main architecture and key safety modules.
 - [x] Record initial dashboard, credential-storage, and upload findings.
 - [ ] Complete source audit of agent execution, plugins, and all dashboard routes.
-- [ ] Run existing tests and establish a clean baseline.
+- [ ] Run existing provider tests and establish a full application baseline (dashboard/safety CI passes).
 
 ### 2 — Security and reliability
 - [x] Add dashboard auth/device-token lifecycle regression tests.
@@ -47,7 +47,7 @@ MARK LIV is an independent development line based on the upstream Mark-LVII proj
 - [ ] Add integrations incrementally with per-plugin permissions.
 
 ### 5 — Release readiness
-- [x] Add dashboard security CI matrix for Python 3.11–3.13 (first run still needs confirmation).
+- [x] Add dashboard security CI matrix for Python 3.11–3.13; first run passed all 16 tests on each version.
 - [ ] Windows end-to-end test checklist.
 - [ ] Security review of all exposed network endpoints.
 - [ ] Document installation, backup, recovery, privacy, and troubleshooting.
@@ -55,4 +55,4 @@ MARK LIV is an independent development line based on the upstream Mark-LVII proj
 
 ## Current status
 
-The fork and development branch exist. Upload collision handling and paired-device lifecycle controls have been improved; focused dashboard tests and a Python 3.11–3.13 CI workflow have been added. The CI result has not yet been confirmed, the broader source audit is incomplete, and the current branch is not a release-ready build.
+The fork and development branch exist. Upload collision handling and paired-device lifecycle controls have been improved; focused dashboard and safety tests pass on Python 3.11, 3.12, and 3.13 in Ubuntu CI (16 tests per version). The broader source audit and Windows/hardware validation are incomplete, and the current branch is not a release-ready build.
