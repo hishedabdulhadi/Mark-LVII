@@ -42,14 +42,13 @@ There are also areas that need attention before MARK LIV should be trusted with 
 
 **Planned action:** Consider Windows Credential Manager / OS keychain integration with a documented fallback. Never migrate or delete existing credentials without a backup and explicit user-visible behavior.
 
-### Medium priority — dashboard upload limits and collision handling need adversarial tests
+### Medium priority — dashboard upload behavior needs adversarial tests
 
-- The upload route sanitizes the filename and selects a non-existing destination.
-- It streams the upload and checks a configured maximum size while writing.
+- The upload route sanitizes filenames, streams data, and enforces a configured maximum size.
+- The previous existence-check followed by a normal write could race: simultaneous uploads with the same filename could select and truncate the same destination.
+- The route now uses exclusive file creation and only removes an oversized file when that request created it.
 
-**Risk:** Concurrent uploads with the same filename may race between the existence check and file creation. Partial files may remain if an upload exceeds the limit or fails.
-
-**Planned action:** Use exclusive file creation, clean up partial files on failure, and test concurrent same-name uploads and oversize uploads.
+**Remaining risk:** Concurrent same-name uploads, oversize uploads, interrupted uploads, and platform-specific filesystem behavior still need automated tests.
 
 ### Positive controls observed
 
@@ -58,6 +57,11 @@ There are also areas that need attention before MARK LIV should be trusted with 
 - `core/undo.py` provides a bounded, lock-protected undo stack.
 - `actions/file_controller.py` resolves paths before checking they are inside the home directory and uses the OS trash rather than permanent deletion.
 - `core/wake_word.py` performs inference in a background thread and describes the wake-word audio path as local after the one-time model download.
+
+## Changes made on the development branch
+
+- Dashboard upload destination creation is now atomic with exclusive file creation, preventing same-name uploads from overwriting one another during a race.
+- Oversize upload cleanup is scoped to the file created by that request.
 
 ## Validation status
 
