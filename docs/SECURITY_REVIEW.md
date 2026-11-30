@@ -83,7 +83,7 @@ There are also areas that need attention before MARK LIV should be trusted with 
 ## Validation status
 
 - Source inspection: partial, as listed above.
-- Focused dashboard and safety regression tests: 18/18 passed on Python 3.11, 3.12, and 3.13 in Ubuntu GitHub Actions run [#46507802649](https://github.com/hishedabdulhadi/Mark-LVII/actions/runs/46507802649). Dashboard inline JavaScript syntax checks also passed in that run. Full provider/app checks remain unrun.
+- Focused dashboard and safety regression tests: 18/18 passed on Python 3.11, 3.12, and 3.13 in Ubuntu GitHub Actions run [#46507802649](https://github.com/hishedabdulhadi/Mark-LVII/actions/runs/46507802649). Dashboard inline JavaScript syntax checks also passed in that run. The initial passing run was Ubuntu-only; Windows CI has since been added and its first result is pending. Full provider/app checks remain unrun.
 - Windows runtime, microphone, speaker, firewall, and real dashboard pairing tests: not run.
 - No claim is made that the application is production-secure.
 
