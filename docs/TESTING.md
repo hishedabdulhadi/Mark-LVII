@@ -1,0 +1,42 @@
+# MARK LIV Test Guide
+
+## Dashboard security regression tests
+
+The focused dashboard tests do not launch a network listener, access a microphone,
+or call an AI provider. They exercise FastAPI routes using an in-process client.
+
+Install the small test dependency set:
+
+```bash
+python -m pip install fastapi "uvicorn[standard]" cryptography python-multipart httpx
+```
+
+Run:
+
+```bash
+python -m unittest discover -s tests -p "test_dashboard*.py" -v
+```
+
+Coverage includes paired-device reconnection and expiry, individual and global
+device revocation, authentication enforcement, duplicate upload names, and
+oversized-upload cleanup.
+
+## Existing project checks
+
+The repository also contains these checks:
+
+```bash
+python -m providers._tests
+python -m core.code_checks
+```
+
+They exercise broader application paths and may require the full application
+dependency set. Run them in a clean supported Python environment and record the
+actual output; do not treat the existence of a test command as a passing result.
+
+## Hardware validation still required
+
+On a real Windows machine, verify first-run installation, microphone and speaker
+selection, push-to-talk, wake-word behavior, firewall prompts, HTTPS certificate
+trust on a phone, device pairing/revocation, and safe computer actions. The CI
+workflow cannot certify physical devices or Windows desktop integration.
