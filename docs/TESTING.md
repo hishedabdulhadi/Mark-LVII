@@ -14,12 +14,13 @@ python -m pip install fastapi "uvicorn[standard]" cryptography python-multipart 
 Run:
 
 ```bash
-python -m unittest discover -s tests -p "test_dashboard*.py" -v
+python -m unittest discover -s tests -p "test_*.py" -v
 ```
 
 Coverage includes paired-device reconnection and expiry, individual and global
 device revocation, authentication enforcement, duplicate upload names, and
-oversized-upload cleanup.
+oversized-upload cleanup. A second suite checks path traversal/symlink boundaries,
+undo-stack behavior, and the human confirmation gate.
 
 ## Existing project checks
 
