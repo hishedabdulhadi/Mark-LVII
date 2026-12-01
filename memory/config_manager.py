@@ -122,7 +122,7 @@ def is_configured() -> bool:
 
 
 def get_assistant_name() -> str:
-    """Return the configured assistant name, or 'MARK LIV' if not set."""
+    """Return the configured assistant name, or 'JARVIS' if not set."""
     return load_api_keys().get("assistant_name", "MARK LIV") or "MARK LIV"
 
 
@@ -195,7 +195,7 @@ def get_hud_style() -> str:
     """Which centrepiece the HUD draws: the animated head, or the reactor core.
 
     Taste, not capability — both render in the same software painter and cost
-    about the same. Defaults to the head because that is what MARK LIV shipped
+    about the same. Defaults to the head because that is what JARVIS shipped
     with; anyone who preferred the older look can switch back in ⚙ and the
     choice survives a restart.
     """
