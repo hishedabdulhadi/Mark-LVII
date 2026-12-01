@@ -55,6 +55,13 @@ optional browser automation, browser downloads, document extras, and phone
 dashboard dependencies to reduce the initial installation footprint. Those
 features remain unavailable until their dependencies are added.
 
+**Important:** this profile reduces what gets downloaded and installed; it does
+not guarantee a particular RAM footprint or make every optional feature work.
+Screen capture, browser automation, phone dashboard, document extras, and
+optional integrations need their corresponding packages. On a 4 GB PC, close
+other memory-heavy applications before launching JARVIS. Use push-to-talk first;
+enable the optional wake-word model only after the basic voice session is stable.
+
 When you later want the full integration set, run:
 
 ```powershell
