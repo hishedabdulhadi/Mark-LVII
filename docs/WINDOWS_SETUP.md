@@ -1,6 +1,6 @@
-# MARK LIV — Windows Setup
+# JARVIS — Windows Setup
 
-This guide is for the personal MARK LIV development branch. The GitHub repository
+This guide is for the personal JARVIS development branch. The GitHub repository
 is still named `Mark-LVII`; the branch containing these changes is
 `mark-liv/development`.
 
@@ -11,7 +11,7 @@ is still named `Mark-LVII`; the branch containing these changes is
 - Python 3.11, 3.12, or 3.13 (Python 3.11 is a conservative starting point)
 - A working microphone and speakers for voice interaction
 
-Do not run MARK LIV as Administrator for ordinary use.
+Do not run JARVIS as Administrator for ordinary use.
 
 ## 2. Clone the personal fork
 
