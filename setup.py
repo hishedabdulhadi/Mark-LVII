@@ -67,21 +67,34 @@ def _check_assets() -> None:
         )
 
 
-def main() -> None:
+def build_parser() -> argparse.ArgumentParser:
+    """Build the installer CLI without performing installation side effects."""
     parser = argparse.ArgumentParser(description="Install JARVIS dependencies.")
     parser.add_argument(
         "--profile", choices=("standard", "lightweight"), default="standard",
-        help=("lightweight installs the core desktop/voice/cloud stack only; "
-              "standard installs all declared integrations (default)."),
+        help=("lightweight installs the reduced desktop/voice/cloud dependency "
+              "set; standard installs all declared integrations (default)."),
     )
-    args = parser.parse_args()
+    return parser
+
+
+def requirements_file(profile: str) -> str:
+    """Return the manifest for a validated installation profile."""
+    if profile == "lightweight":
+        return "requirements-lightweight.txt"
+    if profile == "standard":
+        return "requirements.txt"
+    raise ValueError(f"Unknown installation profile: {profile!r}")
+
+
+def main() -> None:
+    args = build_parser().parse_args()
 
     print(f"⚙  JARVIS setup ({args.profile}) — detected OS: {OS or 'unknown'}, "
           f"Python {sys.version_info[0]}.{sys.version_info[1]}")
     _check_python()
 
-    requirements = ("requirements-lightweight.txt" if args.profile == "lightweight"
-                    else "requirements.txt")
+    requirements = requirements_file(args.profile)
     _run(f"Installing {args.profile} Python dependencies…",
          [sys.executable, "-m", "pip", "install", "-r", requirements])
 
