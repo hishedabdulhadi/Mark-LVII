@@ -1,4 +1,4 @@
-# MARK LIV — Initial Security Review
+# JARVIS — Initial Security Review
 
 **Review date:** 2026-12-01  
 **Target branch:** `mark-liv/development`  
@@ -8,7 +8,7 @@
 
 The inherited project already has several useful safeguards: sensitive runtime files are excluded by `.gitignore`; irreversible actions use a UI-mediated confirmation queue; reversible actions can register undo callbacks; file operations resolve paths and restrict them to the current user's home directory; dashboard login attempts are throttled and access tokens expire.
 
-There are also areas that need attention before MARK LIV should be trusted with broad computer control or exposed beyond a private LAN.
+There are also areas that need attention before JARVIS should be trusted with broad computer control or exposed beyond a private LAN.
 
 ## Findings
 
@@ -36,11 +36,11 @@ There are also areas that need attention before MARK LIV should be trusted with 
 
 - `core/plugin_loader.py` imports Python plugin files during discovery; module-level code therefore runs in the assistant process.
 - Plugin enablement is checked for tool declarations and invocation, but it is not checked before import. A plugin marked disabled can still execute import-time code.
-- Plugin handlers run in-process and inherit MARK LIV's filesystem, network, process, and account permissions.
+- Plugin handlers run in-process and inherit JARVIS's filesystem, network, process, and account permissions.
 
 **Risk:** A malicious or compromised community plugin can act as the logged-in user. The UI's disable switch is not a security boundary.
 
-**Mitigation now:** Added a prominent warning to the README and `docs/PLUGIN_SECURITY.md`. Install only reviewed, trusted plugins and run MARK LIV without administrator/root privileges.
+**Mitigation now:** Added a prominent warning to the README and `docs/PLUGIN_SECURITY.md`. Install only reviewed, trusted plugins and run JARVIS without administrator/root privileges.
 
 **Required architectural fix:** Separate plugin metadata from execution, require explicit trust approval before importing third-party code, and move plugin execution behind OS-restricted process isolation and permissioned IPC. A normal subprocess alone is not a sandbox.
 
@@ -83,7 +83,7 @@ There are also areas that need attention before MARK LIV should be trusted with 
 ## Validation status
 
 - Source inspection: partial, as listed above.
-- Focused dashboard and safety regression tests: 18/18 passed on Python 3.11, 3.12, and 3.13 on both Ubuntu and Windows in GitHub Actions run [#46509176723](https://github.com/hishedabdulhadi/Mark-LVII/actions/runs/46509176723); inline dashboard JavaScript syntax checks also passed on all six jobs. The default MARK LIV identity regression test was added after this run and awaits final CI. Full provider/app checks remain unrun.
+- Focused dashboard and safety regression tests: 18/18 passed on Python 3.11, 3.12, and 3.13 on both Ubuntu and Windows in GitHub Actions run [#46509176723](https://github.com/hishedabdulhadi/Mark-LVII/actions/runs/46509176723); inline dashboard JavaScript syntax checks also passed on all six jobs. The default JARVIS identity regression test was added after this run and awaits final CI. Full provider/app checks remain unrun.
 - Windows runtime, microphone, speaker, firewall, and real dashboard pairing tests: not run.
 - No claim is made that the application is production-secure.
 
