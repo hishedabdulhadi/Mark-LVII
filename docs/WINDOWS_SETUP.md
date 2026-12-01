@@ -43,12 +43,26 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 
 ## 4. Install application dependencies
 
+For a PC with limited memory (including 4 GB RAM), start with the lightweight
+profile:
+
 ```powershell
-python setup.py
+python setup.py --profile lightweight
 ```
 
-The setup script installs dependencies for the detected operating system and
-the browser automation components. Let it finish before launching the app.
+This installs the core desktop, microphone, and Gemini cloud stack. It skips
+optional browser automation, browser downloads, document extras, and phone
+dashboard dependencies to reduce the initial installation footprint. Those
+features remain unavailable until their dependencies are added.
+
+When you later want the full integration set, run:
+
+```powershell
+python setup.py --profile standard
+```
+
+The standard profile installs the complete dependency list and Playwright
+browsers. Neither profile requires running JARVIS as Administrator.
 
 ## 5. First launch and credentials
 
