@@ -23,6 +23,8 @@ cd Mark-LVII
 git checkout mark-liv/development
 ```
 
+You can also run `setup_jarvis_windows.bat` from the cloned folder to create the local Python environment, install the lightweight profile, and run diagnostics. After setup, launch with `Start-JARVIS.bat`.
+
 ## 3. Create an isolated Python environment
 
 The example below uses Python 3.11. If you installed another supported version,
