@@ -38,9 +38,9 @@ class FilePathSafetyTests(unittest.TestCase):
 
 
 class IdentityDefaultsTests(unittest.TestCase):
-    def test_default_assistant_name_is_mark_liv(self):
+    def test_default_assistant_name_is_jarvis(self):
         with patch.object(config_manager, "load_api_keys", return_value={}):
-            self.assertEqual(config_manager.get_assistant_name(), "MARK LIV")
+            self.assertEqual(config_manager.get_assistant_name(), "JARVIS")
 
 
 class UndoTests(unittest.TestCase):
