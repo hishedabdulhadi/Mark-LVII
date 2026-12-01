@@ -71,7 +71,17 @@ python setup.py --profile standard
 The standard profile installs the complete dependency list and Playwright
 browsers. Neither profile requires running JARVIS as Administrator.
 
-## 5. First launch and credentials
+## 5. Preflight check
+
+Before the first launch, run the dependency-free diagnostics script:
+
+```powershell
+python scripts/jarvis_diagnostics.py
+```
+
+It reports Python architecture/version, available RAM and disk space, core and optional dependency presence, and whether the Gemini key is configured. It never prints the key itself. A clean preflight is not proof that the microphone, speakers, API connectivity, or desktop automation work; those need a live test.
+
+## 6. First launch and credentials
 
 ```powershell
 python main.py
@@ -84,7 +94,7 @@ Never commit it, paste it into a plugin, or share it in screenshots or logs.
 A local provider configuration can be selected from the app's Engine & Providers
 settings if you do not want to use a hosted Gemini engine.
 
-## 6. Phone dashboard
+## 7. Phone dashboard
 
 Open Remote Control in the desktop app and use its pairing QR code or session
 key. The phone dashboard includes a **REVOKE** control that ends remembered
@@ -97,7 +107,7 @@ networks, do not port-forward the dashboard to the internet, and keep the phone
 and PC on a trusted private network. The dashboard's encrypted command payload
 is not a substitute for HTTPS transport protection.
 
-## 7. Security basics
+## 8. Security basics
 
 - Keep Windows Defender Firewall enabled.
 - Do not expose dashboard ports 8000/8001 to the public internet.
@@ -110,10 +120,6 @@ is not a substitute for HTTPS transport protection.
 See [Plugin Security](PLUGIN_SECURITY.md) and [the Security Review](SECURITY_REVIEW.md)
 for the current limitations and planned hardening work.
 
-## 8. Validation status
+## 9. Validation status
 
-The 18-test baseline regression suite has passed in GitHub Actions on Windows and
-Ubuntu for Python 3.11–3.13. One additional default-identity test was added after
-that run and is awaiting final CI. This does not replace testing the actual
-microphone, speakers, Windows permissions, firewall prompts, or a real phone on
-your network.
+The current development commit has passed the configured GitHub Actions matrix. The suite includes the security, installer, and preflight-diagnostics tests. This does not replace testing the actual microphone, speakers, Windows permissions, firewall prompts, or a real phone on your network.
