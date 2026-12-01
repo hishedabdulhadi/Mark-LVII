@@ -2,6 +2,8 @@
 
 JARVIS is an independent development line based on the upstream Mark-LVII project. Upstream remains untouched; changes belong on `mark-liv/development` until reviewed.
 
+See [JARVIS Product and Engineering Plan](JARVIS_PRODUCT_PLAN.md) for the target architecture, current foundation, safety model, and detailed acceptance criteria.
+
 ## Principles
 
 - Local-first where practical; disclose every network dependency.
