@@ -1,5 +1,5 @@
-# ⚙️ MARK LVII (57)
-### The Ultimate Cross-Platform Personal AI Assistant — By FatihMakes
+# ⚙️ JARVIS
+### Personal AI Assistant — Independent development fork based on Mark LVII by FatihMakes
 
 > 📺 **[Watch the full setup video on YouTube](https://www.youtube.com/@FatihMakes)**
 
@@ -802,11 +802,14 @@ It is held in memory only, deliberately: writing it to disk would make a fresh l
 ## ⚡ Quick Start
 
 ```bash
-git clone https://github.com/FatihMakes/Mark-LVII.git
+git clone https://github.com/hishedabdulhadi/Mark-LVII.git
 cd Mark-LVII
+git checkout mark-liv/development
 python setup.py        # installs deps for YOUR OS + the browser automation engine
 python main.py
 ```
+
+**Windows users:** follow the [JARVIS Windows setup guide](docs/WINDOWS_SETUP.md) for PowerShell commands, first launch, and phone-dashboard safety.
 
 `setup.py` only ever installs what your operating system needs — the Windows-only libraries are skipped automatically on macOS and Linux, and vice-versa. It also checks your Python version up front, so a wrong interpreter fails with a sentence instead of a wall of pip output. Prefer to do it by hand? `pip install -r requirements.txt` works too.
 
@@ -1023,3 +1026,13 @@ Engineered by a developer building a real-world JARVIS-style assistant.
 | --- | --- |
 | YouTube | [@FatihMakes](https://www.youtube.com/@FatihMakes) |
 | Instagram | [@fatihmakes](https://www.instagram.com/fatihmakes) |
+
+
+## 🔐 Security note — third-party plugins
+
+Plugins in `plugins/` are Python programs, not sandboxed extensions. The current loader imports plugin files into the assistant process during startup, so module-level code can execute even when a plugin is disabled in the UI. Only install plugins whose complete source you trust, review updates before installing them, and do not run the assistant with administrator/root privileges for ordinary use. See [Plugin Security](docs/PLUGIN_SECURITY.md) for the execution model and safe-use guidance.
+
+
+## JARVIS development plan
+
+The personal JARVIS direction, staged engineering milestones, current capability boundaries, and safety model are documented in [docs/JARVIS_PRODUCT_PLAN.md](docs/JARVIS_PRODUCT_PLAN.md). The plan distinguishes existing repository functionality from work that remains unimplemented or unverified.

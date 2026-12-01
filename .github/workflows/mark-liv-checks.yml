@@ -1,0 +1,55 @@
+name: JARVIS checks
+
+on:
+  push:
+    branches: [main, "mark-liv/**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dashboard-security:
+    name: Dashboard security regressions (${{ matrix.os }}, Python ${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install dashboard test dependencies
+        run: python -m pip install --upgrade pip fastapi "uvicorn[standard]" cryptography python-multipart httpx
+      - name: Run dashboard security regressions
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python -m unittest discover -s tests -p "test_*.py" -v
+      - name: Compile changed Python modules
+        run: python -m py_compile main.py setup.py scripts/jarvis_diagnostics.py gui/window.py memory/config_manager.py dashboard/server.py actions/file_controller.py core/confirm.py core/undo.py
+      - name: Validate lightweight installer options
+        run: python setup.py --help
+      - name: Validate dashboard JavaScript syntax
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          import subprocess
+          import tempfile
+
+          for html_name in ("dashboard/static/app.html", "dashboard/static/login.html"):
+              html = Path(html_name).read_text(encoding="utf-8")
+              scripts = re.findall(r"<script(?:\s[^>]*)?>(.*?)</script>", html, re.I | re.S)
+              for index, script in enumerate(scripts):
+                  with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8", delete=False) as out:
+                      out.write(script)
+                      filename = out.name
+                  subprocess.run(["node", "--check", filename], check=True)
+          PY

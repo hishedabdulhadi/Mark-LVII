@@ -12,6 +12,7 @@ Two things it deliberately does NOT install:
   * anything for the avatar — the holographic head renders in software on the
     PyQt6 and numpy already listed here. No GPU, no OpenGL, no extra packages.
 """
+import argparse
 import platform
 import subprocess
 import sys
@@ -66,32 +67,55 @@ def _check_assets() -> None:
         )
 
 
+def build_parser() -> argparse.ArgumentParser:
+    """Build the installer CLI without performing installation side effects."""
+    parser = argparse.ArgumentParser(description="Install JARVIS dependencies.")
+    parser.add_argument(
+        "--profile", choices=("standard", "lightweight"), default="standard",
+        help=("lightweight installs the reduced desktop/voice/cloud dependency "
+              "set; standard installs all declared integrations (default)."),
+    )
+    return parser
+
+
+def requirements_file(profile: str) -> str:
+    """Return the manifest for a validated installation profile."""
+    if profile == "lightweight":
+        return "requirements-lightweight.txt"
+    if profile == "standard":
+        return "requirements.txt"
+    raise ValueError(f"Unknown installation profile: {profile!r}")
+
+
 def main() -> None:
-    print(f"⚙  MARK LIV setup — detected OS: {OS or 'unknown'}, "
+    args = build_parser().parse_args()
+
+    print(f"⚙  JARVIS setup ({args.profile}) — detected OS: {OS or 'unknown'}, "
           f"Python {sys.version_info[0]}.{sys.version_info[1]}")
     _check_python()
 
-    # requirements.txt filters OS-specific extras by itself via pip markers.
-    _run("Installing Python dependencies (OS-specific extras auto-filtered)…",
-         [sys.executable, "-m", "pip", "install", "-r", "requirements.txt"])
+    requirements = requirements_file(args.profile)
+    _run(f"Installing {args.profile} Python dependencies…",
+         [sys.executable, "-m", "pip", "install", "-r", requirements])
 
-    # Chromium covers Chrome/Edge/Opera/Brave/Vivaldi; Firefox for Firefox.
-    # (Safari automation additionally needs: python -m playwright install webkit)
-    # Not fatal: these are a few hundred megabytes from a CDN that a corporate
-    # network or a flaky connection can refuse, and everything except browser
-    # automation works without them. Failing the whole install there would send
-    # a user away from a working app.
-    try:
-        _run("Installing Playwright browsers (chromium + firefox)…",
-             [sys.executable, "-m", "playwright", "install", "chromium", "firefox"])
-    except (subprocess.CalledProcessError, FileNotFoundError) as e:
-        print(f"\n⚠️  Playwright browsers were not installed ({e}).")
-        print("    Everything except browser automation works. Retry later with:")
-        print(f'    {sys.executable} -m playwright install chromium firefox')
+    if args.profile == "lightweight":
+        print("\nℹ️  Lightweight profile: browser automation, browser downloads, "
+              "document extras, and phone dashboard dependencies were skipped.")
+        print("    Add the full integration set later with: "
+              "python setup.py --profile standard")
+    else:
+        # Browser downloads are optional; all non-browser features remain usable
+        # if a CDN or network blocks them.
+        try:
+            _run("Installing Playwright browsers (chromium + firefox)…",
+                 [sys.executable, "-m", "playwright", "install", "chromium", "firefox"])
+        except (subprocess.CalledProcessError, FileNotFoundError) as e:
+            print(f"\n⚠️  Playwright browsers were not installed ({e}).")
+            print("    Everything except browser automation works. Retry later with:")
+            print(f"    {sys.executable} -m playwright install chromium firefox")
 
     _check_assets()
 
-    # ── OS-specific post-install notes ────────────────────────────────────────
     if OS == "Windows":
         try:
             import win32com.client  # noqa: F401
@@ -121,9 +145,8 @@ def main() -> None:
 
     print("\n✅ Setup complete!")
     print("   1) Launch it:  python main.py")
-    print("   2) Paste your free Gemini API key when the setup screen appears.")
+    print("   2) Enter your Gemini API key locally when the setup screen appears.")
     print("   3) (Optional) Enable 'Hey Jarvis' from ⚙ → WAKE WORD.")
-
 
 if __name__ == "__main__":
     main()

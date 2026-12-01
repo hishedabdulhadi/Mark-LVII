@@ -1,0 +1,22 @@
+# Lightweight JARVIS runtime dependencies
+#
+# Intended for Windows PCs with constrained memory. This is the minimum
+# supported starting profile, not the full feature set. Optional browser
+# automation, dashboard, document parsing, computer vision, and community
+# integrations are installed by the standard requirements profile.
+PyQt6>=6.6,<7
+sounddevice>=0.4,<1
+numpy>=1.24,<3
+google-genai>=2.8.0,<3
+httpx>=0.27,<1
+requests>=2.31,<3
+certifi>=2024.2.2
+beautifulsoup4>=4.12,<5
+psutil>=5.9,<8
+pyautogui
+pyperclip
+pillow>=10,<13
+# Windows audio/device integration helpers; pip ignores these elsewhere.
+comtypes; sys_platform == "win32"
+pycaw; sys_platform == "win32"
+pywin32; sys_platform == "win32"

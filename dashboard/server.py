@@ -1,12 +1,11 @@
 """
-dashboard/server.py — JARVIS Local HTTP Dashboard
+dashboard/server.py — JARVIS Local Network Dashboard
 
-HTTPS on port 8000 with a self-signed certificate generated on first run, plus
-a second layer inside it: commands are encrypted with AES-256-GCM under a key
-derived from the pairing code with PBKDF2. Both layers are required — the
-server refuses to start without TLS rather than quietly serving in clear.
-
-Install deps:  pip install fastapi "uvicorn[standard]" cryptography
+The dashboard can run over HTTPS with a locally generated self-signed
+certificate when dashboard_https is enabled in config/api_keys.json. Otherwise
+it serves plain HTTP on the local network and reports that commands are not
+transport-encrypted. On HTTPS, browser-side commands can additionally use
+AES-256-GCM with a PBKDF2-derived session key.
 """
 
 import asyncio
@@ -679,6 +678,7 @@ def _read(name: str) -> str:
 # limit is that an attacker's cost grows while a person who mistypes their key
 # twice never notices it exists.
 _TOKEN_TTL_SECONDS = 12 * 3600
+_DEVICE_TOKEN_TTL_SECONDS = 30 * 24 * 3600  # persistent browser pairing; require re-pair monthly
 _LOGIN_MAX_TRIES   = 6
 _LOGIN_WINDOW      = 300.0      # seconds the counter looks back over
 _LOGIN_LOCKOUT     = 300.0      # seconds an address waits after using them up
@@ -724,6 +724,7 @@ class DashboardServer:
         # and `_auth` sweeps as it reads so nothing has to run a timer.
         self._tokens: dict[str, float]    = {}
         self._token_keys: dict[str, str]  = {}   # auth_token → session_key
+        self._token_devices: dict[str, str] = {}  # auth_token → persistent device token
         self._aes_cache:  dict[str, bytes]= {}   # session_key → AES bytes
         self._clients: set[WebSocket]     = set()
         self._history: list[dict]         = []
@@ -732,7 +733,7 @@ class DashboardServer:
         self._connect_callback            = None
         self._pending_keys: dict[str, float] = {}
         self._throttle                    = _Throttle()
-        self._device_sessions: dict[str, dict] = {}  # device_token → {session_key}
+        self._device_sessions: dict[str, dict] = {}  # device_token → {session_key, expires_at}
         self._phone_audio_queue: asyncio.Queue    = asyncio.Queue(maxsize=200)
         self._uploads_dir                 = UPLOADS_DIR
         # Set by serve() when the port could not be taken, so the UI can say
@@ -858,6 +859,7 @@ class DashboardServer:
             if time.time() - issued > _TOKEN_TTL_SECONDS:
                 self._tokens.pop(tok, None)
                 self._token_keys.pop(tok, None)
+                self._token_devices.pop(tok, None)
                 return False
             return True
 
@@ -940,7 +942,11 @@ class DashboardServer:
             self._tokens[tok] = time.time()
             self._token_keys[tok] = key
             self._aes_key(key)
-            self._device_sessions[dev_tok] = {"session_key": key}
+            self._device_sessions[dev_tok] = {
+                "session_key": key,
+                "expires_at": now + _DEVICE_TOKEN_TTL_SECONDS,
+            }
+            self._token_devices[tok] = dev_tok
 
             if self._connect_callback:
                 self._connect_callback()
@@ -973,12 +979,18 @@ class DashboardServer:
             except Exception:
                 return JSONResponse({"ok": False}, status_code=400)
             dev_tok = (body.get("device_token") or "").strip()
-            if not dev_tok or dev_tok not in self._device_sessions:
+            device = self._device_sessions.get(dev_tok) if dev_tok else None
+            now = time.time()
+            if not device:
                 return JSONResponse({"ok": False}, status_code=401)
-            session_key = self._device_sessions[dev_tok]["session_key"]
+            if now >= float(device.get("expires_at", 0)):
+                self._device_sessions.pop(dev_tok, None)
+                return JSONResponse({"ok": False, "error": "Paired device expired. Scan a new QR code."}, status_code=401)
+            session_key = device["session_key"]
             tok = secrets.token_urlsafe(32)
-            self._tokens[tok] = time.time()
+            self._tokens[tok] = now
             self._token_keys[tok] = session_key
+            self._token_devices[tok] = dev_tok
             self._aes_key(session_key)
             if self._connect_callback:
                 self._connect_callback()
@@ -1008,9 +1020,32 @@ class DashboardServer:
             keep = self._tokens.get(mine)
             self._tokens.clear()
             self._token_keys = {k: v for k, v in self._token_keys.items() if k == mine}
+            self._token_devices = {k: v for k, v in self._token_devices.items() if k == mine}
             if keep is not None:
                 self._tokens[mine] = keep
             return JSONResponse({"ok": True, "revoked": count, "sessions_ended": live})
+
+        @app.post("/api/revoke-device")
+        async def revoke_device(req: Request):
+            """Revoke one paired browser and any live session it created."""
+            if not _auth(req):
+                return JSONResponse({"error": "Unauthorized"}, status_code=401)
+            try:
+                body = await req.json()
+            except Exception:
+                return JSONResponse({"error": "Invalid JSON"}, status_code=400)
+            dev_tok = str(body.get("device_token") or "").strip()
+            if not dev_tok:
+                return JSONResponse({"error": "device_token is required"}, status_code=400)
+            existed = self._device_sessions.pop(dev_tok, None) is not None
+            revoked = 0
+            for token, linked_device in list(self._token_devices.items()):
+                if linked_device == dev_tok:
+                    self._tokens.pop(token, None)
+                    self._token_keys.pop(token, None)
+                    self._token_devices.pop(token, None)
+                    revoked += 1
+            return JSONResponse({"ok": True, "revoked": existed, "sessions_ended": revoked})
 
         @app.post("/api/command")
         async def command(req: Request):
@@ -1081,36 +1116,56 @@ class DashboardServer:
                     return JSONResponse({"error": "Unauthorized"}, status_code=401)
 
                 safe = _safe_filename(file.filename or "upload")
-                dest = self._uploads_dir / safe
                 stem, suffix = Path(safe).stem, Path(safe).suffix
-                counter = 1
-                while dest.exists():
-                    dest = self._uploads_dir / f"{stem}_{counter}{suffix}"
-                    counter += 1
 
+                # Create the destination atomically. A separate exists() check
+                # followed by open("wb") races when two uploads share a name:
+                # both can select the same path and truncate each other's data.
                 size = 0
                 max_bytes = MAX_UPLOAD_MB * 1024 * 1024
+                dest = self._uploads_dir / safe
+                counter = 1
+                created = False
+                complete = False
+                too_large = False
                 try:
-                    with open(dest, "wb") as fout:
+                    while True:
+                        try:
+                            fout = open(dest, "xb")
+                            created = True
+                            break
+                        except FileExistsError:
+                            dest = self._uploads_dir / f"{stem}_{counter}{suffix}"
+                            counter += 1
+
+                    with fout:
                         while True:
                             chunk = await file.read(65536)
                             if not chunk:
                                 break
                             size += len(chunk)
                             if size > max_bytes:
-                                fout.close()
-                                dest.unlink(missing_ok=True)
-                                return JSONResponse(
-                                    {"error": f"File too large (max {MAX_UPLOAD_MB} MB)"},
-                                    status_code=413,
-                                )
+                                too_large = True
+                                break
                             fout.write(chunk)
+                    complete = not too_large
                 except Exception as exc:
-                    try:
-                        dest.unlink(missing_ok=True)
-                    except Exception:
-                        pass
                     return JSONResponse({"error": str(exc)}, status_code=500)
+                finally:
+                    # Only remove a file this request created. This also
+                    # cleans up on write errors or task cancellation, while a
+                    # colliding upload's destination is never unlinked here.
+                    if created and not complete:
+                        try:
+                            dest.unlink(missing_ok=True)
+                        except Exception:
+                            pass
+
+                if too_large:
+                    return JSONResponse(
+                        {"error": f"File too large (max {MAX_UPLOAD_MB} MB)"},
+                        status_code=413,
+                    )
 
                 asyncio.create_task(self.broadcast({
                     "type": "file_received",
