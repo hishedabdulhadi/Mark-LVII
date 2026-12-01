@@ -1,6 +1,6 @@
-# MARK LIV — Development Roadmap
+# JARVIS — Development Roadmap
 
-MARK LIV is an independent development line based on the upstream Mark-LVII project. Upstream remains untouched; changes belong on `mark-liv/development` until reviewed.
+JARVIS is an independent development line based on the upstream Mark-LVII project. Upstream remains untouched; changes belong on `mark-liv/development` until reviewed.
 
 ## Principles
 
@@ -34,7 +34,7 @@ MARK LIV is an independent development line based on the upstream Mark-LVII proj
 - [ ] Review command execution and privilege boundaries.
 - [ ] Redesign third-party plugin loading: explicit trust approval, metadata-only discovery, and OS-restricted worker isolation.
 
-### 3 — MARK LIV identity and Windows experience
+### 3 — JARVIS identity and Windows experience
 - [ ] Standardize product naming, setup instructions, and application metadata.
 - [ ] Verify Python version and dependency installation on Windows.
 - [ ] Add first-run diagnostics for microphone, speaker, API configuration, and permissions.
