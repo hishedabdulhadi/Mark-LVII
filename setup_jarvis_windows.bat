@@ -12,29 +12,47 @@ echo This installs the lightweight desktop, microphone and Gemini profile.
 echo It does not install optional browser, phone-dashboard or document extras.
 echo.
 
-where py >nul 2>&1
-if errorlevel 1 (
-  echo ERROR: Python Launcher was not found.
-  echo Install 64-bit Python 3.11, 3.12 or 3.13, then run this file again.
-  echo https://www.python.org/downloads/windows/
-  pause
-  exit /b 1
-)
-
 if exist ".venv\Scripts\python.exe" (
   echo Existing .venv found. Reusing it.
-) else (
-  py -3.11 -m venv .venv
-  if errorlevel 1 py -3.12 -m venv .venv
-  if errorlevel 1 py -3.13 -m venv .venv
-  if errorlevel 1 (
-    echo ERROR: Could not create a virtual environment.
-    echo Make sure Python 3.11, 3.12 or 3.13 is installed.
-    pause
-    exit /b 1
+  goto :activate
+)
+
+where py >nul 2>&1
+if not errorlevel 1 (
+  echo Python Launcher found. Looking for Python 3.11, 3.12 or 3.13...
+  py -3.11 -m venv .venv >nul 2>&1
+  if not errorlevel 1 goto :activate
+  py -3.12 -m venv .venv >nul 2>&1
+  if not errorlevel 1 goto :activate
+  py -3.13 -m venv .venv >nul 2>&1
+  if not errorlevel 1 goto :activate
+)
+
+where python >nul 2>&1
+if not errorlevel 1 (
+  echo Trying Python from PATH...
+  python -c "import sys; raise SystemExit(0 if (3,11) <= sys.version_info[:2] < (3,14) and sys.maxsize > 2**32 else 1)" >nul 2>&1
+  if not errorlevel 1 (
+    python -m venv .venv
+    if not errorlevel 1 goto :activate
   )
 )
 
+echo.
+echo ERROR: No compatible 64-bit Python 3.11, 3.12 or 3.13 installation was found.
+echo.
+echo Install Python 3.11, 3.12 or 3.13 from:
+echo https://www.python.org/downloads/windows/
+echo.
+echo IMPORTANT during installation:
+echo 1. Tick "Add python.exe to PATH".
+echo 2. Keep "Python Launcher" selected if the installer offers it.
+echo 3. Finish installation, close this window, and run this file again.
+echo.
+pause
+exit /b 1
+
+:activate
 call ".venv\Scripts\activate.bat"
 if errorlevel 1 (
   echo ERROR: Could not activate the local environment.
